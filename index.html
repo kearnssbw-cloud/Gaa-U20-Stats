@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GAA Live Stats</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:#00e676;--orange:#ff6d00;--red:#ff1744;--blue:#2979ff;--purple:#aa00ff;
+  --yellow:#ffd600;--teal:#00bcd4;
+  --bg:#080808;--bg2:#111;--bg3:#1a1a1a;--border:#222;--text:#fff;--muted:#666;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;overflow:hidden;}
+.screen{display:none;flex-direction:column;height:100vh;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* HOME */
+#home{align-items:center;justify-content:center;padding:28px 20px;background:radial-gradient(ellipse at 50% 0%,#0d2a0d 0%,var(--bg) 60%);}
+.crest{font-size:64px;filter:drop-shadow(0 0 28px #00e67688);margin-bottom:10px;}
+.home-title{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:900;letter-spacing:3px;text-transform:uppercase;}
+.home-sub{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin:4px 0 32px;}
+.home-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px;}
+.home-btn{padding:16px 20px;border-radius:14px;border:none;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:transform 0.1s;}
+.home-btn:active{transform:scale(0.97);}
+.session-area{width:100%;max-width:360px;margin-top:20px;}
+.lbl-sm{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.code-display{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.code-val{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;letter-spacing:4px;color:var(--green);}
+.copy-btn{background:var(--bg2);border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:7px;font-size:12px;cursor:pointer;}
+.join-row{display:flex;gap:8px;}
+.join-input{flex:1;background:var(--bg3);border:1px solid var(--border);color:#fff;padding:12px 14px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:18px;letter-spacing:2px;text-transform:uppercase;}
+.join-btn{padding:12px 16px;background:var(--bg3);border:1px solid var(--green);color:var(--green);border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;cursor:pointer;}
+
+/* SETUP */
+#setup{}
+.top-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.top-bar-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--green);}
+.back-btn{background:var(--bg3);border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-size:15px;cursor:pointer;}
+.scroll-body{flex:1;overflow-y:auto;padding:14px;}
+.field-lbl{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;margin-top:14px;}
+.field-input{display:block;width:100%;background:var(--bg3);border:1px solid var(--border);color:#fff;padding:11px 13px;border-radius:10px;font-family:'Barlow',sans-serif;font-size:15px;}
+.field-input:focus{outline:none;border-color:var(--green);}
+.section-hd{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:var(--green);margin-top:24px;margin-bottom:10px;}
+.player-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.p-num{color:var(--muted);font-size:12px;width:24px;flex-shrink:0;font-family:'Barlow Condensed',sans-serif;}
+.save-btn{display:block;width:100%;margin-top:24px;margin-bottom:50px;padding:17px;background:var(--green);color:#000;border:none;border-radius:14px;font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:900;letter-spacing:1px;cursor:pointer;}
+
+/* TRACKER */
+.tracker-hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px;}
+.scoreline{text-align:center;flex:1;}
+.sl-main{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;letter-spacing:2px;}
+.sl-teams{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.icon-btn{width:38px;height:38px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.half-btn{padding:6px 11px;border-radius:9px;border:none;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;cursor:pointer;color:#fff;flex-shrink:0;}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;min-width:48px;padding:10px 3px;background:none;border:none;color:var(--muted);font-size:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:0.5px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.tab-content{display:none;flex:1;overflow-y:auto;padding:12px 12px 90px;}
+.tab-content.active{display:block;}
+.card{background:var(--bg2);border:1px solid #1e1e1e;border-radius:13px;padding:13px;margin-bottom:13px;}
+.card-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:11px;font-family:'Barlow Condensed',sans-serif;}
+.cr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.cl{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;flex:1;}
+.ccontrols{display:flex;align-items:center;gap:9px;}
+.dec{width:40px;height:40px;border-radius:8px;background:var(--bg3);border:1px solid #333;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.dec:active{background:#2a2a2a;}
+.inc{width:56px;height:56px;border-radius:11px;border:none;color:#000;font-size:28px;font-weight:900;cursor:pointer;font-family:'Barlow Condensed',sans-serif;}
+.inc:active{filter:brightness(0.85);}
+.cval{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;min-width:34px;text-align:center;}
+.stat-note{font-size:11px;color:var(--muted);text-align:right;margin-top:2px;}
+.src-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px;}
+.src-btn{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 6px;text-align:center;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;color:#ccc;transition:all 0.15s;}
+.src-btn:active{transform:scale(0.95);}
+
+/* POPUP OVERLAY */
+.overlay{position:fixed;inset:0;background:#000a;z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.overlay.show{display:flex;}
+.popup{background:var(--bg2);border-radius:20px 20px 0 0;border:1px solid var(--border);border-bottom:none;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;padding:20px 16px 40px;}
+.popup-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--green);margin-bottom:4px;}
+.popup-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.player-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.player-tile{background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.player-tile:active{transform:scale(0.95);}
+.player-tile.selected{border-color:var(--green);background:#00e67622;}
+.player-tile .pn{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--green);}
+.player-tile .pname{font-size:10px;color:#aaa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.skip-btn{width:100%;padding:12px;background:var(--bg3);border:1px solid var(--border);color:var(--muted);border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:16px;cursor:pointer;margin-bottom:12px;}
+
+/* SHOT MAP */
+.shot-map-wrap{position:relative;margin:0 auto;max-width:340px;}
+.pitch-svg{width:100%;height:auto;display:block;}
+.shot-outcome-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+.outcome-btn{padding:12px 8px;border-radius:10px;border:2px solid transparent;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.15s;}
+.outcome-btn.selected{border-color:#fff;}
+.outcome-btn:active{transform:scale(0.95);}
+.confirm-shot-btn{width:100%;margin-top:14px;padding:15px;background:var(--green);color:#000;border:none;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;cursor:pointer;}
+.confirm-shot-btn:disabled{background:#333;color:#666;cursor:not-allowed;}
+.shot-dot{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);pointer-events:none;transition:all 0.2s;}
+
+/* NOTIFICATION */
+.notif{position:fixed;top:0;left:0;right:0;padding:15px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;color:#000;z-index:9999;transform:translateY(-100%);transition:transform 0.2s ease;pointer-events:none;}
+.notif.show{transform:translateY(0);}
+
+/* DASHBOARD */
+#dashboard{}
+.dash-hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.dash-body{flex:1;overflow-y:auto;padding-bottom:40px;}
+.big-score{padding:18px 16px;background:linear-gradient(135deg,#081a08,#080810,#180808);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.bt{flex:1;}
+.bt-name{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.bt-score{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:900;letter-spacing:3px;line-height:1;}
+.bt-total{font-size:12px;color:var(--muted);margin-top:2px;}
+.big-diff{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;text-align:center;padding:0 10px;}
+.ds{margin:12px 10px 0;background:var(--bg2);border:1px solid #1e1e1e;border-radius:13px;padding:12px;}
+.ds-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-family:'Barlow Condensed',sans-serif;}
+.stat-row{display:flex;align-items:center;gap:6px;padding:3px 0;}
+.sv{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;min-width:28px;}
+.sv.us{color:var(--green);}
+.sv.them{color:var(--orange);text-align:right;}
+.sl{color:var(--muted);font-size:11px;flex:1;text-align:center;}
+.bar-wrap{margin-bottom:9px;}
+.bar-lbrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;font-size:11px;}
+.bar-track{height:8px;border-radius:4px;background:var(--bg3);display:flex;overflow:hidden;}
+.bar-u{background:var(--green);transition:width 0.5s ease;}
+.bar-t{background:var(--orange);transition:width 0.5s ease;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;margin-right:5px;animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.half-badge{padding:4px 11px;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:#fff;}
+.log-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #141414;}
+.log-time{color:var(--muted);font-size:10px;min-width:62px;font-family:'Barlow Condensed',sans-serif;}
+.log-lbl{font-size:13px;color:#ccc;}
+
+/* Shot map dots on dashboard */
+.shot-map-dash{position:relative;max-width:320px;margin:8px auto 0;}
+.sm-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.sm-leg-item{display:flex;align-items:center;gap:4px;font-size:11px;color:#aaa;}
+.sm-leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* Player shooting table */
+.player-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}
+.player-tbl th{color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:4px 6px;text-align:left;font-weight:600;}
+.player-tbl td{padding:5px 6px;border-top:1px solid #1a1a1a;font-family:'Barlow Condensed',sans-serif;font-size:14px;}
+.player-tbl tr:first-child td{border-top:none;}
+
+input[type=date]{color-scheme:dark;}
+</style>
+</head>
+<body>
+
+<div class="notif" id="notif"></div>
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="home">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:24px 20px;background:radial-gradient(ellipse at 50% 0%,#0d2a0d,var(--bg) 60%);">
+    <div class="crest">⬡</div>
+    <h1 class="home-title">GAA Live Stats</h1>
+    <p class="home-sub">Intercounty U20 Analysis</p>
+    <div class="home-btns">
+      <button class="home-btn" style="background:var(--green);color:#000;" onclick="goSetup()">🏁 New Match / Setup</button>
+      <button class="home-btn" style="background:var(--blue);color:#fff;" onclick="goTracker()">📋 Tracker (Your View)</button>
+      <button class="home-btn" style="background:var(--orange);color:#fff;" onclick="goDashboard()">📊 Live Dashboard (Management)</button>
+    </div>
+    <div class="session-area">
+      <div class="lbl-sm">Your Session Code</div>
+      <div class="code-display">
+        <span class="code-val" id="session-code-display">----</span>
+        <button class="copy-btn" onclick="copySession()">Copy</button>
+      </div>
+      <div class="lbl-sm">Management — enter code to join</div>
+      <div class="join-row">
+        <input class="join-input" id="join-input" placeholder="ENTER CODE" maxlength="6" oninput="this.value=this.value.toUpperCase()">
+        <button class="join-btn" onclick="joinSession()">Join →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SETUP ══ -->
+<div class="screen" id="setup">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <span class="top-bar-title">Match Setup</span>
+  </div>
+  <div class="scroll-body">
+    <label class="field-lbl">Our Team Name</label>
+    <input class="field-input" id="our-team" placeholder="e.g. Mayo" value="Mayo">
+    <label class="field-lbl">Opposition</label>
+    <input class="field-input" id="opp-team" placeholder="e.g. Offaly" value="Offaly">
+    <label class="field-lbl">Date</label>
+    <input class="field-input" id="match-date" type="date">
+    <label class="field-lbl">Venue</label>
+    <input class="field-input" id="venue" placeholder="e.g. Pearse Stadium">
+    <div class="section-hd">Squad (Numbers 1–26)</div>
+    <div id="player-list"></div>
+    <button class="save-btn" onclick="saveSetup()">Save & Start Tracking →</button>
+  </div>
+</div>
+
+<!-- ══ TRACKER ══ -->
+<div class="screen" id="tracker">
+  <div class="tracker-hdr">
+    <button class="icon-btn" onclick="showScreen('home')">⌂</button>
+    <div class="scoreline">
+      <div class="sl-teams"><span id="tr-us">Mayo</span> vs <span id="tr-them">Offaly</span></div>
+      <div class="sl-main" id="tr-score">0-00 (0) vs 0-00 (0)</div>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button class="icon-btn" style="background:var(--orange);border-color:var(--orange);" onclick="goDashboard()">📊</button>
+      <button class="half-btn" id="half-btn" style="background:var(--blue);" onclick="toggleHalf()">H1</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('score',this)">⚽ SCORE</button>
+    <button class="tab" onclick="switchTab('shots',this)">🎯 SHOTS</button>
+    <button class="tab" onclick="switchTab('kickouts',this)">👟 K/O</button>
+    <button class="tab" onclick="switchTab('attack',this)">⚔️ ATTACK</button>
+    <button class="tab" onclick="switchTab('turnovers',this)">⚡ T/O</button>
+    <button class="tab" onclick="switchTab('other',this)">📌 OTHER</button>
+    <button class="tab" onclick="switchTab('log',this)">📋 LOG</button>
+  </div>
+
+  <!-- SCORE TAB -->
+  <div class="tab-content active" id="tab-score">
+    <div class="card">
+      <div class="card-title" id="score-us-title">⬆ MAYO — SCORES</div>
+      <div class="cr"><span class="cl" style="color:#00e676;">Point (Play)</span><div class="ccontrols"><button class="dec" onclick="decVal('score.us.pointsFromPlay')">−</button><span class="cval" id="v-score-us-pointsFromPlay">0</span><button class="inc" style="background:#00e676;" onclick="scoreInc('us','pointsFromPlay','Point Play')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#69f0ae;">Point (Free)</span><div class="ccontrols"><button class="dec" onclick="decVal('score.us.pointsFromFrees')">−</button><span class="cval" id="v-score-us-pointsFromFrees">0</span><button class="inc" style="background:#69f0ae;" onclick="scoreInc('us','pointsFromFrees','Point Free')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#b9f6ca;">45 / 65</span><div class="ccontrols"><button class="dec" onclick="decVal('score.us.fortyFives')">−</button><span class="cval" id="v-score-us-fortyFives">0</span><button class="inc" style="background:#b9f6ca;" onclick="scoreInc('us','fortyFives','45/65')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#2979ff;">2-Pointer (Play)</span><div class="ccontrols"><button class="dec" onclick="decVal('score.us.twoPointers')">−</button><span class="cval" id="v-score-us-twoPointers">0</span><button class="inc" style="background:#2979ff;" onclick="scoreInc('us','twoPointers','2-Pointer Play')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#82b1ff;">2-Pointer Free</span><div class="ccontrols"><button class="dec" onclick="decVal('score.us.twoPointerFrees')">−</button><span class="cval" id="v-score-us-twoPointerFrees">0</span><button class="inc" style="background:#82b1ff;" onclick="scoreInc('us','twoPointerFrees','2-Ptr Free')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff1744;font-size:19px;">⚽ GOAL</span><div class="ccontrols"><button class="dec" onclick="decVal('score.us.goals')">−</button><span class="cval" id="v-score-us-goals">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="scoreInc('us','goals','GOAL')">+</button></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="score-them-title">⬇ OFFALY — SCORES</div>
+      <div class="cr"><span class="cl" style="color:#ffab40;">Point (Play)</span><div class="ccontrols"><button class="dec" onclick="decVal('score.them.pointsFromPlay')">−</button><span class="cval" id="v-score-them-pointsFromPlay">0</span><button class="inc" style="background:#ffab40;" onclick="scoreInc('them','pointsFromPlay','Point Play')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ffcc80;">Point (Free)</span><div class="ccontrols"><button class="dec" onclick="decVal('score.them.pointsFromFrees')">−</button><span class="cval" id="v-score-them-pointsFromFrees">0</span><button class="inc" style="background:#ffcc80;" onclick="scoreInc('them','pointsFromFrees','Point Free')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ffe0b2;">45 / 65</span><div class="ccontrols"><button class="dec" onclick="decVal('score.them.fortyFives')">−</button><span class="cval" id="v-score-them-fortyFives">0</span><button class="inc" style="background:#ffe0b2;" onclick="scoreInc('them','fortyFives','45/65')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff6d00;">2-Pointer (Play)</span><div class="ccontrols"><button class="dec" onclick="decVal('score.them.twoPointers')">−</button><span class="cval" id="v-score-them-twoPointers">0</span><button class="inc" style="background:#ff6d00;color:#fff;" onclick="scoreInc('them','twoPointers','2-Pointer Play')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ffab40;">2-Pointer Free</span><div class="ccontrols"><button class="dec" onclick="decVal('score.them.twoPointerFrees')">−</button><span class="cval" id="v-score-them-twoPointerFrees">0</span><button class="inc" style="background:#ffab40;" onclick="scoreInc('them','twoPointerFrees','2-Ptr Free')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff1744;font-size:19px;">⚽ GOAL</span><div class="ccontrols"><button class="dec" onclick="decVal('score.them.goals')">−</button><span class="cval" id="v-score-them-goals">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="scoreInc('them','goals','GOAL')">+</button></div></div>
+    </div>
+  </div>
+
+  <!-- SHOTS TAB (missed shots — scored shots logged via score tab) -->
+  <div class="tab-content" id="tab-shots">
+    <div style="background:#1a1a0a;border:1px solid #333;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#aaa;">
+      💡 Tap a <strong style="color:#00e676;">score button</strong> to log scored shots with player + map.<br>Use this tab to log <strong style="color:#ff6d00;">missed shots</strong> with map.
+    </div>
+    <div class="card">
+      <div class="card-title" id="shots-us-title">⬆ OUR MISSED SHOTS</div>
+      <div class="cr"><span class="cl" style="color:#ff6d00;">Wide ↗</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.us.wide')">−</button><span class="cval" id="v-shots-us-wide">0</span><button class="inc" style="background:#ff6d00;color:#fff;" onclick="missedShot('us','wide')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ffd600;">Short / Dropped</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.us.short')">−</button><span class="cval" id="v-shots-us-short">0</span><button class="inc" style="background:#ffd600;color:#000;" onclick="missedShot('us','short')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#00bcd4;">Saved 🧤</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.us.saved')">−</button><span class="cval" id="v-shots-us-saved">0</span><button class="inc" style="background:#00bcd4;color:#000;" onclick="missedShot('us','saved')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff1744;">Blocked 🛡</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.us.blocked')">−</button><span class="cval" id="v-shots-us-blocked">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="missedShot('us','blocked')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#aa00ff;">Post / Bar 🏐</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.us.post')">−</button><span class="cval" id="v-shots-us-post">0</span><button class="inc" style="background:#aa00ff;color:#fff;" onclick="missedShot('us','post')">+</button></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="shots-them-title">⬇ THEIR MISSED SHOTS</div>
+      <div class="cr"><span class="cl" style="color:#ff6d00;">Wide ↗</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.them.wide')">−</button><span class="cval" id="v-shots-them-wide">0</span><button class="inc" style="background:#ff6d00;color:#fff;" onclick="missedShot('them','wide')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ffd600;">Short / Dropped</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.them.short')">−</button><span class="cval" id="v-shots-them-short">0</span><button class="inc" style="background:#ffd600;color:#000;" onclick="missedShot('them','short')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#00bcd4;">Saved 🧤</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.them.saved')">−</button><span class="cval" id="v-shots-them-saved">0</span><button class="inc" style="background:#00bcd4;color:#000;" onclick="missedShot('them','saved')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff1744;">Blocked 🛡</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.them.blocked')">−</button><span class="cval" id="v-shots-them-blocked">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="missedShot('them','blocked')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#aa00ff;">Post / Bar 🏐</span><div class="ccontrols"><button class="dec" onclick="decVal('shots.them.post')">−</button><span class="cval" id="v-shots-them-post">0</span><button class="inc" style="background:#aa00ff;color:#fff;" onclick="missedShot('them','post')">+</button></div></div>
+    </div>
+  </div>
+
+  <!-- KICKOUTS TAB -->
+  <div class="tab-content" id="tab-kickouts">
+    <div class="card">
+      <div class="card-title" id="ko-us-title">⬆ OUR KICKOUTS</div>
+      <div class="cr"><span class="cl" style="color:#69f0ae;">Short Won</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.us.shortWon')">−</button><span class="cval" id="v-kickouts-us-shortWon">0</span><button class="inc" style="background:#69f0ae;" onclick="incVal('kickouts.us.shortWon','Our KO Short Won')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff6d00;">Short Lost</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.us.shortLost')">−</button><span class="cval" id="v-kickouts-us-shortLost">0</span><button class="inc" style="background:#ff6d00;color:#fff;" onclick="incVal('kickouts.us.shortLost','Our KO Short Lost')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#00e676;">Long Won</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.us.longWon')">−</button><span class="cval" id="v-kickouts-us-longWon">0</span><button class="inc" style="background:#00e676;" onclick="incVal('kickouts.us.longWon','Our KO Long Won')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff1744;">Long Lost</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.us.longLost')">−</button><span class="cval" id="v-kickouts-us-longLost">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="incVal('kickouts.us.longLost','Our KO Long Lost')">+</button></div></div>
+      <div class="stat-note" id="ko-us-note">Win rate: 0%</div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="ko-them-title">⬇ THEIR KICKOUTS</div>
+      <div class="cr"><span class="cl" style="color:#69f0ae;">Short Won (by us)</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.them.shortWon')">−</button><span class="cval" id="v-kickouts-them-shortWon">0</span><button class="inc" style="background:#69f0ae;" onclick="incVal('kickouts.them.shortWon','Their KO Short Won by Us')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff6d00;">Short Lost (them)</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.them.shortLost')">−</button><span class="cval" id="v-kickouts-them-shortLost">0</span><button class="inc" style="background:#ff6d00;color:#fff;" onclick="incVal('kickouts.them.shortLost','Their KO Short Lost to Them')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#00e676;">Long Won (by us)</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.them.longWon')">−</button><span class="cval" id="v-kickouts-them-longWon">0</span><button class="inc" style="background:#00e676;" onclick="incVal('kickouts.them.longWon','Their KO Long Won by Us')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff1744;">Long Lost (them)</span><div class="ccontrols"><button class="dec" onclick="decVal('kickouts.them.longLost')">−</button><span class="cval" id="v-kickouts-them-longLost">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="incVal('kickouts.them.longLost','Their KO Long Lost to Them')">+</button></div></div>
+      <div class="stat-note" id="ko-them-note">Win rate: 0%</div>
+    </div>
+  </div>
+
+  <!-- ATTACK TAB -->
+  <div class="tab-content" id="tab-attack">
+    <div class="card">
+      <div class="card-title" id="atk-us-title">⬆ OUR ATTACKS</div>
+      <div class="cr"><span class="cl" style="color:#00e676;">Attacks</span><div class="ccontrols"><button class="dec" onclick="decVal('attack.us.attacks')">−</button><span class="cval" id="v-attack-us-attacks">0</span><button class="inc" style="background:#00e676;" onclick="incVal('attack.us.attacks','Attack (Us)')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#2979ff;">Goal Chance</span><div class="ccontrols"><button class="dec" onclick="decVal('attack.us.goalChance')">−</button><span class="cval" id="v-attack-us-goalChance">0</span><button class="inc" style="background:#2979ff;" onclick="incVal('attack.us.goalChance','Goal Chance (Us)')">+</button></div></div>
+      <div class="stat-note" id="ppa-us-note">PPA: 0%</div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="atk-them-title">⬇ THEIR ATTACKS</div>
+      <div class="cr"><span class="cl" style="color:#ff9e40;">Attacks</span><div class="ccontrols"><button class="dec" onclick="decVal('attack.them.attacks')">−</button><span class="cval" id="v-attack-them-attacks">0</span><button class="inc" style="background:#ff9e40;" onclick="incVal('attack.them.attacks','Attack (Them)')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff1744;">Goal Chance Conceded</span><div class="ccontrols"><button class="dec" onclick="decVal('attack.them.goalChance')">−</button><span class="cval" id="v-attack-them-goalChance">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="incVal('attack.them.goalChance','Goal Chance Conceded')">+</button></div></div>
+      <div class="stat-note" id="ppa-them-note">PPA: 0%</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📍 SOURCE OF SCORES — <span id="src-us-name">MAYO</span></div>
+      <div class="src-grid">
+        <div class="src-btn" style="color:#00e676;" onclick="incVal('sourceOfScores.us.mayoKO','Score off Our KO')"><div style="font-size:18px;">🦵</div>Our KO<div id="v-sourceOfScores-us-mayoKO" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ff6d00;" onclick="incVal('sourceOfScores.us.oppKO','Score off Opp KO')"><div style="font-size:18px;">🥅</div>Opp KO<div id="v-sourceOfScores-us-oppKO" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ffd600;" onclick="incVal('sourceOfScores.us.toForwards','Score off T/O Fwds')"><div style="font-size:18px;">⚡</div>T/O Fwds<div id="v-sourceOfScores-us-toForwards" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ff1744;" onclick="incVal('sourceOfScores.us.toOwnHalf','Score off T/O Own Half')"><div style="font-size:18px;">🔄</div>T/O Half<div id="v-sourceOfScores-us-toOwnHalf" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#00bcd4;" onclick="incVal('sourceOfScores.us.slowAttack','Score Slow Attack')"><div style="font-size:18px;">🐢</div>Slow Atk<div id="v-sourceOfScores-us-slowAttack" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#aa00ff;" onclick="incVal('sourceOfScores.us.setPlay','Score Set Play')"><div style="font-size:18px;">📐</div>Set Play<div id="v-sourceOfScores-us-setPlay" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📍 SOURCE OF SCORES — <span id="src-them-name">OFFALY</span></div>
+      <div class="src-grid">
+        <div class="src-btn" style="color:#ff9e40;" onclick="incVal('sourceOfScores.them.oppKO','Opp Score off Their KO')"><div style="font-size:18px;">🦵</div>Their KO<div id="v-sourceOfScores-them-oppKO" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ffcc80;" onclick="incVal('sourceOfScores.them.mayoKO','Opp Score off Our KO')"><div style="font-size:18px;">🥅</div>Our KO<div id="v-sourceOfScores-them-mayoKO" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ffd600;" onclick="incVal('sourceOfScores.them.toForwards','Opp Score T/O Fwds')"><div style="font-size:18px;">⚡</div>T/O Fwds<div id="v-sourceOfScores-them-toForwards" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ff6d00;" onclick="incVal('sourceOfScores.them.toOwnHalf','Opp Score T/O Half')"><div style="font-size:18px;">🔄</div>T/O Half<div id="v-sourceOfScores-them-toOwnHalf" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ff9e40;" onclick="incVal('sourceOfScores.them.slowAttack','Opp Score Slow Attack')"><div style="font-size:18px;">🐢</div>Slow Atk<div id="v-sourceOfScores-them-slowAttack" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+        <div class="src-btn" style="color:#ff1744;" onclick="incVal('sourceOfScores.them.setPlay','Opp Score Set Play')"><div style="font-size:18px;">📐</div>Set Play<div id="v-sourceOfScores-them-setPlay" style="font-size:20px;font-weight:900;color:#fff;">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TURNOVERS TAB -->
+  <div class="tab-content" id="tab-turnovers">
+    <div class="card">
+      <div class="card-title" id="to-us-title">⬆ OUR TURNOVERS CONCEDED</div>
+      <div class="cr"><span class="cl" style="color:#ff6d00;">Contact T/O</span><div class="ccontrols"><button class="dec" onclick="decVal('turnovers.us.contact')">−</button><span class="cval" id="v-turnovers-us-contact">0</span><button class="inc" style="background:#ff6d00;color:#fff;" onclick="incVal('turnovers.us.contact','Contact T/O (Us)')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ff9e40;">General T/O</span><div class="ccontrols"><button class="dec" onclick="decVal('turnovers.us.general')">−</button><span class="cval" id="v-turnovers-us-general">0</span><button class="inc" style="background:#ff9e40;" onclick="incVal('turnovers.us.general','General T/O (Us)')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ffd600;">T/O in Own Half</span><div class="ccontrols"><button class="dec" onclick="decVal('turnovers.us.ownHalf')">−</button><span class="cval" id="v-turnovers-us-ownHalf">0</span><button class="inc" style="background:#ffd600;color:#000;" onclick="incVal('turnovers.us.ownHalf','T/O in Own Half (Us)')">+</button></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="to-them-title">⬇ THEIR TURNOVERS WON BY US</div>
+      <div class="cr"><span class="cl" style="color:#00e676;">Contact T/O Won</span><div class="ccontrols"><button class="dec" onclick="decVal('turnovers.them.contact')">−</button><span class="cval" id="v-turnovers-them-contact">0</span><button class="inc" style="background:#00e676;" onclick="incVal('turnovers.them.contact','Contact T/O Won (Us)')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#69f0ae;">General T/O Won</span><div class="ccontrols"><button class="dec" onclick="decVal('turnovers.them.general')">−</button><span class="cval" id="v-turnovers-them-general">0</span><button class="inc" style="background:#69f0ae;" onclick="incVal('turnovers.them.general','General T/O Won (Us)')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#b9f6ca;">T/O in Their Half</span><div class="ccontrols"><button class="dec" onclick="decVal('turnovers.them.theirHalf')">−</button><span class="cval" id="v-turnovers-them-theirHalf">0</span><button class="inc" style="background:#b9f6ca;" onclick="incVal('turnovers.them.theirHalf','T/O in Their Half (Won by Us)')">+</button></div></div>
+    </div>
+  </div>
+
+  <!-- OTHER TAB -->
+  <div class="tab-content" id="tab-other">
+    <div class="card">
+      <div class="card-title">🎯 OPP KICKPASSES IN FFL NOT UNDER PRESSURE</div>
+      <div class="cr"><span class="cl" style="color:#ff1744;">Opp FFL Kickpass</span><div class="ccontrols"><button class="dec" onclick="decVal('other.oppFFL')">−</button><span class="cval" id="v-other-oppFFL">0</span><button class="inc" style="background:#ff1744;color:#fff;" onclick="incVal('other.oppFFL','Opp Kickpass FFL Not Under Pressure')">+</button></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📍 SCORES OFF OUR T/Os IN OPP HALF / DROPPED SHORT</div>
+      <div class="cr"><span class="cl" style="color:#ff6d00;">Score off T/O (Opp Half)</span><div class="ccontrols"><button class="dec" onclick="decVal('other.scoreOffTO')">−</button><span class="cval" id="v-other-scoreOffTO">0</span><button class="inc" style="background:#ff6d00;color:#fff;" onclick="incVal('other.scoreOffTO','Opp Score off T/O Opp Half')">+</button></div></div>
+      <div class="cr"><span class="cl" style="color:#ffd600;">Score Dropped Short</span><div class="ccontrols"><button class="dec" onclick="decVal('other.scoreDroppedShort')">−</button><span class="cval" id="v-other-scoreDroppedShort">0</span><button class="inc" style="background:#ffd600;color:#000;" onclick="incVal('other.scoreDroppedShort','Opp Score Dropped Short')">+</button></div></div>
+    </div>
+  </div>
+
+  <!-- LOG TAB -->
+  <div class="tab-content" id="tab-log">
+    <div id="event-log"><div style="color:#444;text-align:center;margin-top:40px;font-size:14px;">No events yet</div></div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div class="screen" id="dashboard">
+  <div class="dash-hdr">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div style="display:flex;align-items:center;gap:5px;">
+      <span class="live-dot"></span>
+      <span style="font-size:10px;color:var(--muted);" id="dash-updated">Waiting...</span>
+    </div>
+    <span class="half-badge" id="dash-half" style="background:var(--blue);">H1</span>
+  </div>
+  <div class="dash-body">
+    <!-- Big score -->
+    <div class="big-score">
+      <div class="bt">
+        <div class="bt-name" id="d-our-team" style="color:var(--green);">Mayo</div>
+        <div class="bt-score" id="d-us-score">0-00</div>
+        <div class="bt-total" id="d-us-total">(0 pts)</div>
+      </div>
+      <div class="big-diff" id="d-diff">=</div>
+      <div class="bt" style="text-align:right;">
+        <div class="bt-name" id="d-opp-team" style="color:var(--orange);">Offaly</div>
+        <div class="bt-score" id="d-them-score" style="color:var(--orange);">0-00</div>
+        <div class="bt-total" id="d-them-total">(0 pts)</div>
+      </div>
+    </div>
+
+    <!-- Score breakdown -->
+    <div class="ds"><div class="ds-title">📊 Score Breakdown</div><div id="d-score-breakdown"></div></div>
+    <!-- Shooting / Shot Map -->
+    <div class="ds"><div class="ds-title">🎯 Attacking / Shooting</div><div id="d-shooting"></div></div>
+    <!-- Shot Map -->
+    <div class="ds"><div class="ds-title">🗺 Shot Map — <span id="d-shotmap-team">Our Team</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button onclick="shotMapTeam='us';renderDashboard();" id="sm-btn-us" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--green);background:#00e67622;color:var(--green);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">Our Team</button>
+        <button onclick="shotMapTeam='them';renderDashboard();" id="sm-btn-them" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">Opposition</button>
+      </div>
+      <div id="d-shot-map" style="position:relative;max-width:320px;margin:0 auto;"></div>
+      <div class="sm-legend" id="d-sm-legend"></div>
+    </div>
+    <!-- Player shooting -->
+    <div class="ds"><div class="ds-title">👤 Player Shooting Stats</div><div id="d-player-shots"></div></div>
+    <!-- Kickouts -->
+    <div class="ds"><div class="ds-title">👟 Kickouts</div><div id="d-kickouts"></div></div>
+    <!-- Attacks / PPA -->
+    <div class="ds"><div class="ds-title">⚔️ Attacks & PPA</div><div id="d-attacks"></div></div>
+    <!-- Source of scores -->
+    <div class="ds"><div class="ds-title">📍 Source of Scores</div><div id="d-source"></div></div>
+    <!-- Turnovers -->
+    <div class="ds"><div class="ds-title">⚡ Turnovers</div><div id="d-turnovers"></div></div>
+    <!-- Other -->
+    <div class="ds"><div class="ds-title">📌 Other Stats</div><div id="d-other"></div></div>
+    <!-- Recent events -->
+    <div class="ds"><div class="ds-title">📋 Recent Events</div><div id="d-log"></div></div>
+    <div style="height:40px;"></div>
+  </div>
+</div>
+
+<!-- ══ PLAYER PICKER POPUP ══ -->
+<div class="overlay" id="player-overlay">
+  <div class="popup">
+    <div class="popup-title" id="pp-title">Who scored?</div>
+    <div class="popup-sub" id="pp-sub">Select player (optional)</div>
+    <div class="player-grid" id="pp-grid"></div>
+    <button class="skip-btn" onclick="proceedToShotMap()">Skip player tag →</button>
+  </div>
+</div>
+
+<!-- ══ SHOT MAP POPUP ══ -->
+<div class="overlay" id="shotmap-overlay">
+  <div class="popup">
+    <div class="popup-title" id="sm-title">Shot Location</div>
+    <div class="popup-sub">Tap where the shot was taken from, then select outcome</div>
+    <div style="position:relative;margin:0 auto;max-width:320px;">
+      <svg id="shot-map-svg" viewBox="0 0 320 220" style="width:100%;border-radius:10px;cursor:crosshair;" onclick="placeShotDot(event)">
+        <!-- Pitch background -->
+        <rect width="320" height="220" fill="#1a3a1a" rx="8"/>
+        <!-- Pitch outline -->
+        <rect x="10" y="10" width="300" height="200" fill="none" stroke="#2d5a2d" stroke-width="2"/>
+        <!-- Halfway -->
+        <line x1="160" y1="10" x2="160" y2="210" stroke="#2d5a2d" stroke-width="1.5"/>
+        <circle cx="160" cy="110" r="30" fill="none" stroke="#2d5a2d" stroke-width="1.5"/>
+        <!-- Our goal (left) large rect -->
+        <rect x="10" y="75" width="50" height="70" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+        <!-- Our small square -->
+        <rect x="10" y="90" width="22" height="40" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+        <!-- Opp goal (right) -->
+        <rect x="260" y="75" width="50" height="70" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+        <rect x="298" y="90" width="22" height="40" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+        <!-- 45m lines -->
+        <line x1="100" y1="10" x2="100" y2="210" stroke="#2d5a2d" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="220" y1="10" x2="220" y2="210" stroke="#2d5a2d" stroke-width="1" stroke-dasharray="4,4"/>
+        <!-- Labels -->
+        <text x="160" y="8" text-anchor="middle" font-size="8" fill="#2d5a2d" font-family="Barlow Condensed">← ATTACK →</text>
+        <!-- Dot placeholder -->
+        <circle id="shot-dot" cx="-50" cy="-50" r="8" fill="white" opacity="0.9" stroke="#000" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="shot-outcome-grid" id="outcome-grid"></div>
+    <button class="confirm-shot-btn" id="confirm-shot-btn" onclick="confirmShot()" disabled>Confirm Shot</button>
+    <button class="skip-btn" style="margin-top:8px;" onclick="skipShot()">Skip shot map</button>
+  </div>
+</div>
+
+<script>
+// ══ STATE ══
+const INITIAL = () => ({
+  matchInfo:{ourTeam:'Mayo',opposition:'Offaly',date:'',venue:'',half:1},
+  players:[],
+  score:{
+    us:{goals:0,pointsFromPlay:0,pointsFromFrees:0,fortyFives:0,twoPointers:0,twoPointerFrees:0},
+    them:{goals:0,pointsFromPlay:0,pointsFromFrees:0,fortyFives:0,twoPointers:0,twoPointerFrees:0},
+  },
+  shots:{
+    us:{scored:0,wide:0,short:0,saved:0,blocked:0,post:0,map:[]},
+    them:{scored:0,wide:0,short:0,saved:0,blocked:0,post:0,map:[]},
+  },
+  kickouts:{
+    us:{shortWon:0,shortLost:0,longWon:0,longLost:0},
+    them:{shortWon:0,shortLost:0,longWon:0,longLost:0},
+  },
+  attack:{
+    us:{attacks:0,goalChance:0},
+    them:{attacks:0,goalChance:0},
+  },
+  sourceOfScores:{
+    us:{mayoKO:0,oppKO:0,toForwards:0,toOwnHalf:0,slowAttack:0,setPlay:0},
+    them:{oppKO:0,mayoKO:0,toForwards:0,toOwnHalf:0,slowAttack:0,setPlay:0},
+  },
+  turnovers:{
+    us:{contact:0,general:0,ownHalf:0},
+    them:{contact:0,general:0,theirHalf:0},
+  },
+  other:{oppFFL:0,scoreOffTO:0,scoreDroppedShort:0},
+  events:[],
+  lastUpdated:null,
+});
+
+let state = INITIAL();
+let sessionCode = '';
+let dashInterval = null;
+let shotMapTeam = 'us';
+
+// Pending score action
+let pendingScore = null; // {side, key, label}
+let selectedPlayer = null;
+let shotX = null, shotY = null;
+let shotOutcome = null;
+
+// ══ OUTCOMES CONFIG ══
+const OUTCOMES = [
+  {key:'scored',label:'Scored ✅',color:'#00e676',textColor:'#000'},
+  {key:'wide',label:'Wide ↗',color:'#ff6d00',textColor:'#fff'},
+  {key:'short',label:'Short 📉',color:'#ffd600',textColor:'#000'},
+  {key:'saved',label:'Saved 🧤',color:'#00bcd4',textColor:'#000'},
+  {key:'blocked',label:'Blocked 🛡',color:'#ff1744',textColor:'#fff'},
+  {key:'post',label:'Post/Bar 🏐',color:'#aa00ff',textColor:'#fff'},
+];
+const OUTCOME_COLORS = {};
+OUTCOMES.forEach(o => OUTCOME_COLORS[o.key] = o.color);
+
+// ══ SESSION ══
+function initSession(){
+  let code = localStorage.getItem('gaa-v2-session');
+  if(!code){code=Math.random().toString(36).substring(2,8).toUpperCase();localStorage.setItem('gaa-v2-session',code);}
+  sessionCode=code;
+  document.getElementById('session-code-display').textContent=code;
+  const saved=localStorage.getItem('gaa-v2-state-'+code);
+  if(saved){try{state=JSON.parse(saved);}catch(e){}}
+}
+function copySession(){
+  navigator.clipboard.writeText(sessionCode).then(()=>notif('Code: '+sessionCode,'#00e676')).catch(()=>notif('Code: '+sessionCode,'#00e676'));
+}
+function joinSession(){
+  const code=document.getElementById('join-input').value.trim().toUpperCase();
+  if(code.length<4){notif('Enter code','#ff6d00');return;}
+  sessionCode=code;
+  localStorage.setItem('gaa-v2-session',code);
+  document.getElementById('session-code-display').textContent=code;
+  goDashboard();
+}
+function saveState(){
+  state.lastUpdated=Date.now();
+  localStorage.setItem('gaa-v2-state-'+sessionCode,JSON.stringify(state));
+}
+function loadState(){
+  const saved=localStorage.getItem('gaa-v2-state-'+sessionCode);
+  if(saved){try{
+    const p=JSON.parse(saved);
+    if(!state.lastUpdated||p.lastUpdated>state.lastUpdated){
+      state=p;renderDashboard();
+      document.getElementById('dash-updated').textContent='Updated '+new Date(state.lastUpdated).toLocaleTimeString('en-IE');
+    }
+  }catch(e){}}
+}
+
+// ══ NAVIGATION ══
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(dashInterval&&id!=='dashboard'){clearInterval(dashInterval);dashInterval=null;}
+}
+function goSetup(){buildPlayerList();showScreen('setup');}
+function goTracker(){renderTracker();showScreen('tracker');}
+function goDashboard(){
+  renderDashboard();showScreen('dashboard');
+  if(dashInterval)clearInterval(dashInterval);
+  dashInterval=setInterval(loadState,3000);
+}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ══ SETUP ══
+function buildPlayerList(){
+  const el=document.getElementById('player-list');
+  el.innerHTML='';
+  for(let i=1;i<=26;i++){
+    const p=(state.players||[]).find(p=>p.number===i);
+    el.innerHTML+=`<div class="player-row"><span class="p-num">#${i}</span><input class="field-input" style="margin:0;flex:1;padding:9px 11px;" placeholder="Player ${i}" value="${p?p.name:''}" id="pl-${i}"></div>`;
+  }
+  document.getElementById('our-team').value=state.matchInfo.ourTeam;
+  document.getElementById('opp-team').value=state.matchInfo.opposition;
+  document.getElementById('match-date').value=state.matchInfo.date;
+  document.getElementById('venue').value=state.matchInfo.venue;
+}
+function saveSetup(){
+  state.matchInfo.ourTeam=document.getElementById('our-team').value||'Mayo';
+  state.matchInfo.opposition=document.getElementById('opp-team').value||'Offaly';
+  state.matchInfo.date=document.getElementById('match-date').value;
+  state.matchInfo.venue=document.getElementById('venue').value;
+  state.players=[];
+  for(let i=1;i<=26;i++){const v=document.getElementById('pl-'+i)?.value?.trim();if(v)state.players.push({number:i,name:v});}
+  saveState();notif('Match saved!','#00e676');goTracker();
+}
+
+// ══ STATE HELPERS ══
+function getV(path){return path.split('.').reduce((o,k)=>o[k],state);}
+function setV(path,val){const keys=path.split('.');let o=state;for(let i=0;i<keys.length-1;i++)o=o[keys[i]];o[keys[keys.length-1]]=val;}
+function addEvent(label){
+  const t=new Date().toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'});
+  state.events.unshift({time:t,label,half:state.matchInfo.half});
+  if(state.events.length>150)state.events.pop();
+}
+
+function incVal(path,label){
+  setV(path,getV(path)+1);addEvent(label);saveState();renderTracker();notif('+1 '+label,'#00e676');
+}
+function decVal(path){
+  const v=getV(path);if(v>0){setV(path,v-1);saveState();renderTracker();}
+}
+
+// ══ SCORE FLOW: score → player picker → shot map ══
+function scoreInc(side,key,label){
+  pendingScore={side,key,label};
+  selectedPlayer=null;shotX=null;shotY=null;shotOutcome=null;
+  if(side==='us'){openPlayerPicker();}
+  else{
+    // For opposition just go straight to shot map
+    openShotMap('Score: '+label+' ('+state.matchInfo.opposition+')',true);
+  }
+}
+
+function openPlayerPicker(){
+  const s=state;
+  document.getElementById('pp-title').textContent='Who scored? ('+pendingScore.label+')';
+  document.getElementById('pp-sub').textContent=s.matchInfo.ourTeam+' — tap player or skip';
+  const grid=document.getElementById('pp-grid');
+  grid.innerHTML='';
+  if(s.players.length===0){
+    grid.innerHTML='<div style="color:var(--muted);font-size:13px;grid-column:1/-1;padding:10px 0;">No players set up yet. Go to Setup to add your squad.</div>';
+  } else {
+    s.players.forEach(p=>{
+      const d=document.createElement('div');
+      d.className='player-tile';
+      d.innerHTML=`<div class="pn">${p.number}</div><div class="pname">${p.name}</div>`;
+      d.onclick=()=>{
+        document.querySelectorAll('.player-tile').forEach(t=>t.classList.remove('selected'));
+        d.classList.add('selected');
+        selectedPlayer=p;
+      };
+      grid.appendChild(d);
+    });
+  }
+  document.getElementById('player-overlay').classList.add('show');
+}
+
+function proceedToShotMap(){
+  document.getElementById('player-overlay').classList.remove('show');
+  openShotMap('Shot Map: '+pendingScore.label,false);
+}
+
+function openShotMap(title, skipPlayer){
+  document.getElementById('sm-title').textContent=title;
+  // Reset dot
+  const dot=document.getElementById('shot-dot');
+  dot.setAttribute('cx','-50');dot.setAttribute('cy','-50');
+  shotX=null;shotY=null;shotOutcome=null;
+  // Build outcome buttons — scored is pre-selected for score tab
+  const grid=document.getElementById('outcome-grid');
+  grid.innerHTML='';
+  OUTCOMES.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='outcome-btn';
+    b.style.background=o.color;b.style.color=o.textColor;
+    b.textContent=o.label;
+    // Pre-select "scored" for score tab actions
+    if(o.key==='scored'){b.classList.add('selected');shotOutcome='scored';}
+    b.onclick=()=>{
+      document.querySelectorAll('.outcome-btn').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');shotOutcome=o.key;
+      updateConfirmBtn();
+    };
+    grid.appendChild(b);
+  });
+  updateConfirmBtn();
+  document.getElementById('shotmap-overlay').classList.add('show');
+}
+
+function placeShotDot(e){
+  const svg=document.getElementById('shot-map-svg');
+  const rect=svg.getBoundingClientRect();
+  const scaleX=320/rect.width;
+  const scaleY=220/rect.height;
+  shotX=Math.round((e.clientX-rect.left)*scaleX);
+  shotY=Math.round((e.clientY-rect.top)*scaleY);
+  const dot=document.getElementById('shot-dot');
+  dot.setAttribute('cx',shotX);dot.setAttribute('cy',shotY);
+  const color=shotOutcome?OUTCOME_COLORS[shotOutcome]:'white';
+  dot.setAttribute('fill',color);
+  updateConfirmBtn();
+}
+
+function updateConfirmBtn(){
+  const btn=document.getElementById('confirm-shot-btn');
+  btn.disabled=!(shotX!==null&&shotOutcome!==null);
+}
+
+function confirmShot(){
+  document.getElementById('shotmap-overlay').classList.remove('show');
+  commitScore();
+}
+function skipShot(){
+  document.getElementById('shotmap-overlay').classList.remove('show');
+  commitScore();
+}
+
+function commitScore(){
+  const {side,key,label}=pendingScore;
+  // Increment score
+  const path=`score.${side}.${key}`;
+  setV(path,getV(path)+1);
+  // Increment shots scored
+  setV(`shots.${side}.scored`,getV(`shots.${side}.scored`)+1);
+  // Log shot on map
+  if(shotX!==null&&shotY!==null){
+    state.shots[side].map.push({
+      x:shotX,y:shotY,
+      outcome:shotOutcome||'scored',
+      player:selectedPlayer?selectedPlayer.number:null,
+      playerName:selectedPlayer?selectedPlayer.name:null,
+      label,half:state.matchInfo.half,
+      time:new Date().toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'})
+    });
+  }
+  const playerStr=selectedPlayer?` (#${selectedPlayer.number} ${selectedPlayer.name})`:'';
+  addEvent(`${side==='us'?state.matchInfo.ourTeam:state.matchInfo.opposition}: ${label}${playerStr}`);
+  saveState();renderTracker();
+  const color=side==='us'?'#00e676':'#ff6d00';
+  notif(`${label}${playerStr}`,color);
+  pendingScore=null;selectedPlayer=null;
+}
+
+function missedShot(side,outcome){
+  pendingScore={side,key:null,label:outcome};
+  shotOutcome=outcome;shotX=null;shotY=null;
+  openShotMap('Shot Location: '+outcome,true);
+}
+
+// ══ TOGGLE HALF ══
+function toggleHalf(){
+  state.matchInfo.half=state.matchInfo.half===1?2:1;
+  addEvent('Half '+state.matchInfo.half+' started');
+  saveState();renderTracker();
+}
+
+// ══ CALC ══
+function calcScore(s){return s.goals*3+s.pointsFromPlay+s.pointsFromFrees+s.fortyFives+s.twoPointers*2+s.twoPointerFrees*2;}
+function calcPoints(s){return s.pointsFromPlay+s.pointsFromFrees+s.fortyFives+s.twoPointers+s.twoPointerFrees;}
+function pct(a,b){return(a+b)>0?Math.round(a/(a+b)*100):0;}
+function totalShots(sh){return sh.scored+sh.wide+sh.short+sh.saved+sh.blocked+sh.post;}
+
+// ══ RENDER TRACKER ══
+function renderTracker(){
+  const {score,shots,kickouts,attack,matchInfo,events,sourceOfScores,turnovers,other}=state;
+  const usScore=calcScore(score.us),themScore=calcScore(score.them);
+  const usP=calcPoints(score.us),themP=calcPoints(score.them);
+  document.getElementById('tr-us').textContent=matchInfo.ourTeam;
+  document.getElementById('tr-them').textContent=matchInfo.opposition;
+  document.getElementById('tr-score').textContent=`${score.us.goals}-${String(usP).padStart(2,'0')} (${usScore}) vs ${score.them.goals}-${String(themP).padStart(2,'0')} (${themScore})`;
+  const hb=document.getElementById('half-btn');
+  hb.textContent='H'+matchInfo.half;hb.style.background=matchInfo.half===1?'var(--blue)':'var(--purple)';
+  // Card titles
+  ['score','shots','kickouts','to','atk'].forEach(k=>{
+    const u=document.getElementById(`${k}-us-title`);const t=document.getElementById(`${k}-them-title`);
+    if(u)u.firstChild.textContent=(k==='to'?'⬆ OUR TURNOVERS CONCEDED':'⬆ '+matchInfo.ourTeam.toUpperCase()+' — '+(k==='shots'?'MISSED SHOTS':k==='kickouts'?'KICKOUTS':k==='atk'?'ATTACKS':'SCORES'));
+    if(t)t.firstChild.textContent=(k==='to'?'⬇ THEIR TURNOVERS WON BY US':'⬇ '+matchInfo.opposition.toUpperCase()+' — '+(k==='shots'?'MISSED SHOTS':k==='kickouts'?'KICKOUTS':k==='atk'?'ATTACKS':'SCORES'));
+  });
+  document.getElementById('score-us-title').textContent='⬆ '+matchInfo.ourTeam.toUpperCase()+' — SCORES';
+  document.getElementById('score-them-title').textContent='⬇ '+matchInfo.opposition.toUpperCase()+' — SCORES';
+  document.getElementById('shots-us-title').textContent='⬆ '+matchInfo.ourTeam.toUpperCase()+' — MISSED SHOTS';
+  document.getElementById('shots-them-title').textContent='⬇ '+matchInfo.opposition.toUpperCase()+' — MISSED SHOTS';
+  document.getElementById('ko-us-title').textContent='⬆ '+matchInfo.ourTeam.toUpperCase()+' KICKOUTS';
+  document.getElementById('ko-them-title').textContent='⬇ '+matchInfo.opposition.toUpperCase()+' KICKOUTS';
+  document.getElementById('atk-us-title').textContent='⬆ '+matchInfo.ourTeam.toUpperCase()+' ATTACKS';
+  document.getElementById('atk-them-title').textContent='⬇ '+matchInfo.opposition.toUpperCase()+' ATTACKS';
+  document.getElementById('to-us-title').textContent='⬆ '+matchInfo.ourTeam.toUpperCase()+' T/Os CONCEDED';
+  document.getElementById('to-them-title').textContent='⬇ '+matchInfo.opposition.toUpperCase()+' T/Os (WON BY US)';
+  document.getElementById('src-us-name').textContent=matchInfo.ourTeam.toUpperCase();
+  document.getElementById('src-them-name').textContent=matchInfo.opposition.toUpperCase();
+
+  // Update all counter values
+  const paths=[
+    'score.us.pointsFromPlay','score.us.pointsFromFrees','score.us.fortyFives','score.us.twoPointers','score.us.twoPointerFrees','score.us.goals',
+    'score.them.pointsFromPlay','score.them.pointsFromFrees','score.them.fortyFives','score.them.twoPointers','score.them.twoPointerFrees','score.them.goals',
+    'shots.us.wide','shots.us.short','shots.us.saved','shots.us.blocked','shots.us.post',
+    'shots.them.wide','shots.them.short','shots.them.saved','shots.them.blocked','shots.them.post',
+    'kickouts.us.shortWon','kickouts.us.shortLost','kickouts.us.longWon','kickouts.us.longLost',
+    'kickouts.them.shortWon','kickouts.them.shortLost','kickouts.them.longWon','kickouts.them.longLost',
+    'attack.us.attacks','attack.us.goalChance','attack.them.attacks','attack.them.goalChance',
+    'sourceOfScores.us.mayoKO','sourceOfScores.us.oppKO','sourceOfScores.us.toForwards','sourceOfScores.us.toOwnHalf','sourceOfScores.us.slowAttack','sourceOfScores.us.setPlay',
+    'sourceOfScores.them.oppKO','sourceOfScores.them.mayoKO','sourceOfScores.them.toForwards','sourceOfScores.them.toOwnHalf','sourceOfScores.them.slowAttack','sourceOfScores.them.setPlay',
+    'turnovers.us.contact','turnovers.us.general','turnovers.us.ownHalf',
+    'turnovers.them.contact','turnovers.them.general','turnovers.them.theirHalf',
+    'other.oppFFL','other.scoreOffTO','other.scoreDroppedShort',
+  ];
+  paths.forEach(p=>{const el=document.getElementById('v-'+p.replace(/\./g,'-'));if(el)el.textContent=getV(p);});
+
+  // Notes
+  const kou=kickouts.us,kot=kickouts.them;
+  document.getElementById('ko-us-note').textContent=`Short: ${pct(kou.shortWon,kou.shortLost)}% | Long: ${pct(kou.longWon,kou.longLost)}%`;
+  document.getElementById('ko-them-note').textContent=`Short won: ${pct(kot.shortWon,kot.shortLost)}% | Long won: ${pct(kot.longWon,kot.longLost)}%`;
+  const usScoreCount=usP+score.us.goals;
+  const themScoreCount=themP+score.them.goals;
+  document.getElementById('ppa-us-note').textContent=`PPA: ${pct(usScoreCount,attack.us.attacks-usScoreCount)}% | Shots: ${totalShots(shots.us)}`;
+  document.getElementById('ppa-them-note').textContent=`PPA: ${pct(themScoreCount,attack.them.attacks-themScoreCount)}% | Shots: ${totalShots(shots.them)}`;
+
+  // Event log
+  const log=document.getElementById('event-log');
+  log.innerHTML=events.length===0?'<div style="color:#444;text-align:center;margin-top:40px;font-size:14px;">No events yet</div>':
+    events.map(e=>`<div class="log-row"><span class="log-time">${e.time} H${e.half}</span><span class="log-lbl">${e.label}</span></div>`).join('');
+}
+
+// ══ RENDER DASHBOARD ══
+function renderDashboard(){
+  const {score,shots,kickouts,attack,matchInfo,events,sourceOfScores,turnovers,other}=state;
+  const usScore=calcScore(score.us),themScore=calcScore(score.them);
+  const usP=calcPoints(score.us),themP=calcPoints(score.them);
+  const diff=usScore-themScore;
+
+  document.getElementById('d-our-team').textContent=matchInfo.ourTeam;
+  document.getElementById('d-opp-team').textContent=matchInfo.opposition;
+  document.getElementById('d-us-score').textContent=`${score.us.goals}-${String(usP).padStart(2,'0')}`;
+  document.getElementById('d-them-score').textContent=`${score.them.goals}-${String(themP).padStart(2,'0')}`;
+  document.getElementById('d-us-total').textContent=`(${usScore} pts)`;
+  document.getElementById('d-them-total').textContent=`(${themScore} pts)`;
+  const dEl=document.getElementById('d-diff');
+  dEl.textContent=diff>0?'+'+diff:diff===0?'=':diff;
+  dEl.style.color=diff>0?'var(--green)':diff<0?'var(--orange)':'#888';
+  const hb=document.getElementById('dash-half');
+  hb.textContent='H'+matchInfo.half;hb.style.background=matchInfo.half===1?'var(--blue)':'var(--purple)';
+
+  // Score breakdown
+  document.getElementById('d-score-breakdown').innerHTML=[
+    ['Goals',score.us.goals,score.them.goals],
+    ['Points (Play)',score.us.pointsFromPlay,score.them.pointsFromPlay],
+    ['Points (Free)',score.us.pointsFromFrees,score.them.pointsFromFrees],
+    ['45s / 65s',score.us.fortyFives,score.them.fortyFives],
+    ['2-Pointers',score.us.twoPointers,score.them.twoPointers],
+    ['2-Ptr Frees',score.us.twoPointerFrees,score.them.twoPointerFrees],
+  ].map(([l,u,t])=>`<div class="stat-row"><span class="sv us">${u}</span><span class="sl">${l}</span><span class="sv them">${t}</span></div>`).join('');
+
+  // Shooting
+  function bar(u,t,l){
+    const tot=u+t||1,p=Math.round(u/tot*100);
+    return `<div class="bar-wrap"><div class="bar-lbrow"><span style="color:var(--green)">${u}</span><span style="color:var(--muted);font-size:10px">${l}</span><span style="color:var(--orange)">${t}</span></div><div class="bar-track"><div class="bar-u" style="width:${p}%"></div><div class="bar-t" style="width:${100-p}%"></div></div></div>`;
+  }
+  const su=shots.us,st=shots.them;
+  const usTot=totalShots(su),themTot=totalShots(st);
+  const usScored=su.scored,themScored=st.scored;
+  document.getElementById('d-shooting').innerHTML=
+    `<div class="stat-row" style="margin-bottom:6px"><span class="sv us">${matchInfo.ourTeam}</span><span class="sl" style="font-size:10px">TEAM</span><span class="sv them">${matchInfo.opposition}</span></div>`+
+    bar(su.scored,st.scored,'Scored')+
+    bar(su.wide,st.wide,'Wides')+
+    bar(su.short,st.short,'Short/Dropped')+
+    bar(su.saved,st.saved,'Saved')+
+    bar(su.blocked,st.blocked,'Blocked')+
+    bar(su.post,st.post,'Post/Bar')+
+    `<div class="stat-row" style="margin-top:4px"><span class="sv us">${usTot>0?Math.round(usScored/usTot*100):0}%</span><span class="sl">Shooting %</span><span class="sv them">${themTot>0?Math.round(themScored/themTot*100):0}%</span></div>`+
+    `<div class="stat-row"><span class="sv us">${usTot}</span><span class="sl">Total Shots</span><span class="sv them">${themTot}</span></div>`;
+
+  // Shot map
+  const mapTeam = shotMapTeam;
+  document.getElementById('d-shotmap-team').textContent = mapTeam==='us'?matchInfo.ourTeam:matchInfo.opposition;
+  document.getElementById('sm-btn-us').style.borderColor=mapTeam==='us'?'var(--green)':'var(--border)';
+  document.getElementById('sm-btn-us').style.background=mapTeam==='us'?'#00e67222':'var(--bg3)';
+  document.getElementById('sm-btn-us').style.color=mapTeam==='us'?'var(--green)':'var(--muted)';
+  document.getElementById('sm-btn-them').style.borderColor=mapTeam==='them'?'var(--orange)':'var(--border)';
+  document.getElementById('sm-btn-them').style.background=mapTeam==='them'?'#ff6d0022':'var(--bg3)';
+  document.getElementById('sm-btn-them').style.color=mapTeam==='them'?'var(--orange)':'var(--muted)';
+
+  const mapShots=state.shots[mapTeam].map||[];
+  const mapEl=document.getElementById('d-shot-map');
+  mapEl.innerHTML=`<svg viewBox="0 0 320 220" style="width:100%;border-radius:10px;">
+    <rect width="320" height="220" fill="#1a3a1a" rx="8"/>
+    <rect x="10" y="10" width="300" height="200" fill="none" stroke="#2d5a2d" stroke-width="2"/>
+    <line x1="160" y1="10" x2="160" y2="210" stroke="#2d5a2d" stroke-width="1.5"/>
+    <circle cx="160" cy="110" r="30" fill="none" stroke="#2d5a2d" stroke-width="1.5"/>
+    <rect x="10" y="75" width="50" height="70" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+    <rect x="10" y="90" width="22" height="40" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+    <rect x="260" y="75" width="50" height="70" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+    <rect x="298" y="90" width="22" height="40" fill="none" stroke="#3a6a3a" stroke-width="1.5"/>
+    <line x1="100" y1="10" x2="100" y2="210" stroke="#2d5a2d" stroke-width="1" stroke-dasharray="4,4"/>
+    <line x1="220" y1="10" x2="220" y2="210" stroke="#2d5a2d" stroke-width="1" stroke-dasharray="4,4"/>
+    ${mapShots.map(s=>{
+      const c=OUTCOME_COLORS[s.outcome]||'#fff';
+      const playerLabel=s.player?`#${s.player}`:'';
+      return `<circle cx="${s.x}" cy="${s.y}" r="9" fill="${c}" opacity="0.85" stroke="#000" stroke-width="1.5"/>
+              ${playerLabel?`<text x="${s.x}" y="${s.y+4}" text-anchor="middle" font-size="7" fill="#000" font-family="Barlow Condensed" font-weight="900">${playerLabel}</text>`:''}`;
+    }).join('')}
+  </svg>`;
+  document.getElementById('d-sm-legend').innerHTML=OUTCOMES.map(o=>`<div class="sm-leg-item"><div class="sm-leg-dot" style="background:${o.color}"></div>${o.label}</div>`).join('');
+
+  // Player shooting table
+  const playerShots={};
+  ['us','them'].forEach(side=>{
+    (state.shots[side].map||[]).forEach(s=>{
+      if(s.player){
+        const key=`${side}-${s.player}`;
+        if(!playerShots[key])playerShots[key]={side,num:s.player,name:s.playerName||'#'+s.player,scored:0,missed:0};
+        if(s.outcome==='scored')playerShots[key].scored++;
+        else playerShots[key].missed++;
+      }
+    });
+  });
+  const rows=Object.values(playerShots).sort((a,b)=>b.scored-a.scored);
+  document.getElementById('d-player-shots').innerHTML=rows.length===0?'<div style="color:#444;font-size:12px;">No player-tagged shots yet</div>':
+    `<table class="player-tbl"><tr><th>Player</th><th style="text-align:right">Scored</th><th style="text-align:right">Missed</th><th style="text-align:right">%</th></tr>`+
+    rows.map(r=>`<tr><td style="color:${r.side==='us'?'var(--green)':'var(--orange)'};">${r.name}</td><td style="text-align:right;color:var(--green);">${r.scored}</td><td style="text-align:right;color:var(--red);">${r.missed}</td><td style="text-align:right;">${pct(r.scored,r.missed)}%</td></tr>`).join('')+
+    '</table>';
+
+  // Kickouts
+  const ku=kickouts.us,kt=kickouts.them;
+  document.getElementById('d-kickouts').innerHTML=
+    `<div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">${matchInfo.ourTeam} Kickouts</div>`+
+    bar(ku.shortWon,ku.shortLost,'Short Won/Lost')+
+    bar(ku.longWon,ku.longLost,'Long Won/Lost')+
+    `<div class="stat-row" style="margin-bottom:10px"><span class="sv us">${pct(ku.shortWon+ku.longWon,ku.shortLost+ku.longLost)}%</span><span class="sl">Overall Win Rate</span><span class="sv them"></span></div>`+
+    `<div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">${matchInfo.opposition} Kickouts</div>`+
+    bar(kt.shortWon,kt.shortLost,'Short Won/Lost')+
+    bar(kt.longWon,kt.longLost,'Long Won/Lost')+
+    `<div class="stat-row"><span class="sv us">${pct(kt.shortWon+kt.longWon,kt.shortLost+kt.longLost)}%</span><span class="sl">Our Win Rate on Their KO</span><span class="sv them"></span></div>`;
+
+  // Attacks / PPA
+  const usScoreCount=usP+score.us.goals;const themScoreCount=themP+score.them.goals;
+  document.getElementById('d-attacks').innerHTML=
+    [['Attacks',attack.us.attacks,attack.them.attacks],
+     ['Shots',usTot,themTot],
+     ['Scores',usScoreCount,themScoreCount],
+     ['Goal Chances',attack.us.goalChance,attack.them.goalChance],
+    ].map(([l,u,t])=>`<div class="stat-row"><span class="sv us">${u}</span><span class="sl">${l}</span><span class="sv them">${t}</span></div>`).join('')+
+    `<div class="stat-row" style="margin-top:4px;border-top:1px solid var(--border);padding-top:6px;"><span class="sv us">${attack.us.attacks>0?Math.round(usScoreCount/attack.us.attacks*100):0}%</span><span class="sl">PPA (Points per Attack)</span><span class="sv them">${attack.them.attacks>0?Math.round(themScoreCount/attack.them.attacks*100):0}%</span></div>`;
+
+  // Source of scores
+  const sos_u=sourceOfScores.us,sos_t=sourceOfScores.them;
+  document.getElementById('d-source').innerHTML=
+    `<div class="stat-row" style="margin-bottom:4px"><span class="sv us" style="font-size:11px">${matchInfo.ourTeam}</span><span class="sl"></span><span class="sv them" style="font-size:11px">${matchInfo.opposition}</span></div>`+
+    [['Our KO',sos_u.mayoKO,sos_t.mayoKO],
+     ['Opp KO',sos_u.oppKO,sos_t.oppKO],
+     ['T/O Forwards',sos_u.toForwards,sos_t.toForwards],
+     ['T/O Own Half',sos_u.toOwnHalf,sos_t.toOwnHalf],
+     ['Slow Attack',sos_u.slowAttack,sos_t.slowAttack],
+     ['Set Play',sos_u.setPlay,sos_t.setPlay],
+    ].map(([l,u,t])=>`<div class="stat-row"><span class="sv us">${u}</span><span class="sl">${l}</span><span class="sv them">${t}</span></div>`).join('');
+
+  // Turnovers
+  const tu=turnovers.us,tt=turnovers.them;
+  document.getElementById('d-turnovers').innerHTML=
+    `<div class="stat-row" style="margin-bottom:4px"><span class="sv us" style="font-size:11px">Conceded</span><span class="sl"></span><span class="sv them" style="font-size:11px">Won by Us</span></div>`+
+    [['Contact T/O',tu.contact,tt.contact],
+     ['General T/O',tu.general,tt.general],
+    ].map(([l,u,t])=>`<div class="stat-row"><span class="sv us">${u}</span><span class="sl">${l}</span><span class="sv them">${t}</span></div>`).join('')+
+    `<div class="stat-row"><span class="sv us">${tu.ownHalf}</span><span class="sl">T/O in Own Half (Conceded)</span><span class="sv them">${tt.theirHalf}</span></div>`;
+
+  // Other
+  document.getElementById('d-other').innerHTML=
+    `<div class="stat-row"><span class="sv us" style="color:var(--red);">${other.oppFFL}</span><span class="sl">Opp Kickpasses in FFL not Under Pressure</span><span class="sv them"></span></div>`+
+    `<div class="stat-row"><span class="sv us" style="color:var(--red);">${other.scoreOffTO}</span><span class="sl">Opp Scores off Our T/O (Opp Half)</span><span class="sv them"></span></div>`+
+    `<div class="stat-row"><span class="sv us" style="color:var(--red);">${other.scoreDroppedShort}</span><span class="sl">Opp Scores Dropped Short</span><span class="sv them"></span></div>`;
+
+  // Log
+  const logEl=document.getElementById('d-log');
+  logEl.innerHTML=events.length===0?'<div style="color:#444;font-size:12px;">No events yet</div>':
+    events.slice(0,15).map(e=>`<div class="log-row"><span class="log-time">${e.time} H${e.half}</span><span class="log-lbl">${e.label}</span></div>`).join('');
+}
+
+// ══ NOTIFICATION ══
+function notif(msg,color){
+  const el=document.getElementById('notif');
+  el.textContent=msg;el.style.background=color;
+  el.style.color=(color==='#00e676'||color==='#ffd600'||color==='#69f0ae'||color==='#b9f6ca'||color==='#00bcd4')?'#000':'#fff';
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+// ══ INIT ══
+initSession();
+renderTracker();
+</script>
+</body>
+</html>
